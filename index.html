@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="一站到底题库：本地测验、错题复习与知识拓展" />
+    <title>一站到底 · 题库测验</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&family=ZCOOL+QingKe+HuangYou&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <button type="button" class="brand-mark" id="go-home" title="回到首页">
+          <span class="logo">站</span>
+          <span class="name">一站到底</span>
+        </button>
+        <div class="stat-chips">
+          <span class="chip" id="chip-answered">作答 <strong>0</strong></span>
+          <span class="chip" id="chip-accuracy">正确率 <strong>0%</strong></span>
+          <span class="chip" id="chip-streak">最长连对 <strong>0</strong></span>
+          <span class="chip" id="chip-wrong">错题 <strong>0</strong></span>
+        </div>
+      </header>
+
+      <!-- 首页 -->
+      <section class="view active" data-view="home">
+        <div class="hero">
+          <div class="hero-stage" aria-hidden="true"></div>
+          <h1>一站到底</h1>
+          <p class="tagline">本地题库冲关 · 错题复习 · 相关知识拓展<br />进度保存在本机，无需登录</p>
+        </div>
+
+        <div class="mode-grid">
+          <button type="button" class="mode-card" id="btn-challenge">
+            <div class="icon">冲</div>
+            <h3>冲关模式</h3>
+            <p>答对继续，答错即止。看看你能一站走到第几题。</p>
+          </button>
+          <button type="button" class="mode-card gold" id="btn-practice">
+            <div class="icon">练</div>
+            <h3>练习模式</h3>
+            <p>随机抽 10 题完整作答，看正确率与薄弱点。</p>
+          </button>
+          <button type="button" class="mode-card" id="btn-review">
+            <div class="icon">复</div>
+            <h3>错题复习</h3>
+            <p>专攻错过的题目；复习答对后自动移出错题本。</p>
+          </button>
+          <button type="button" class="mode-card gold" id="btn-expand-hub">
+            <div class="icon">拓</div>
+            <h3>知识拓展</h3>
+            <p>围绕题目延伸背景、概念与相关知识点。</p>
+          </button>
+          <button type="button" class="mode-card" id="btn-daily">
+            <div class="icon">新</div>
+            <h3>每日上新 <span class="badge-new" id="daily-badge"></span></h3>
+            <p id="daily-desc">题库每日自动更新，来做今天的新题。</p>
+          </button>
+          <button type="button" class="mode-card gold" id="btn-graph">
+            <div class="icon">图</div>
+            <h3>知识图谱</h3>
+            <p>分类、题目与知识点连成一张网，点开即学。</p>
+          </button>
+        </div>
+
+        <div class="category-panel">
+          <h2>选择题库分类（冲关 / 练习生效）</h2>
+          <div class="cat-list" id="cat-list"></div>
+          <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem">
+            <button type="button" class="btn btn-ghost" id="btn-bank">浏览全部题库</button>
+            <button type="button" class="btn btn-ghost" id="btn-wrong-page">打开错题本</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset">重置学习进度</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 测验 -->
+      <section class="view" data-view="quiz">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>答题中</h2>
+            <button type="button" class="btn btn-ghost" id="quiz-quit">退出</button>
+          </div>
+          <div class="quiz-meta">
+            <span id="quiz-mode-label">冲关模式</span>
+            <span id="quiz-progress-label">第 1 题</span>
+            <span id="quiz-streak"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="q-category" id="q-category"></div>
+          <h3 class="q-text" id="q-text"></h3>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" data-view="result">
+        <div class="panel result-hero">
+          <p class="sub" id="result-title">本轮结束</p>
+          <p class="big" id="result-big">0</p>
+          <p class="sub" id="result-sub"></p>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="result-again">再来一轮</button>
+            <button type="button" class="btn btn-gold" id="result-expand">知识拓展</button>
+            <button type="button" class="btn btn-ghost" id="result-wrong">错题本</button>
+            <button type="button" class="btn btn-ghost" id="result-home">回首页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 题库 -->
+      <section class="view" data-view="bank">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>题库 <span style="font-size: 0.9rem; color: var(--muted); font-family: var(--font-body)" id="bank-count"></span></h2>
+            <button type="button" class="btn btn-ghost" id="bank-back">返回</button>
+          </div>
+          <input class="search-box" id="bank-search" type="search" placeholder="搜索题目、分类或解析…" />
+          <div class="filter-row" id="bank-filters"></div>
+          <div class="list" id="bank-list"></div>
+        </div>
+      </section>
+
+      <!-- 错题本 -->
+      <section class="view" data-view="wrong">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>错题本 <span style="font-size: 0.9rem; color: var(--muted); font-family: var(--font-body)" id="wrong-count"></span></h2>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap">
+              <button type="button" class="btn btn-primary" id="wrong-start">开始复习</button>
+              <button type="button" class="btn btn-ghost" id="wrong-clear">清空</button>
+              <button type="button" class="btn btn-ghost" id="wrong-back">返回</button>
+            </div>
+          </div>
+          <div class="list" id="wrong-list"></div>
+        </div>
+      </section>
+
+      <!-- 拓展列表 -->
+      <section class="view" data-view="expand-hub">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>知识拓展</h2>
+            <div style="display: flex; gap: 0.4rem">
+              <button type="button" class="btn btn-gold" id="expand-hub-shuffle">换一批</button>
+              <button type="button" class="btn btn-ghost" id="expand-hub-back">返回</button>
+            </div>
+          </div>
+          <p style="margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem">
+            每道题都配有延伸阅读。也可从题库或答题反馈进入。
+          </p>
+          <div class="list" id="expand-hub-list"></div>
+        </div>
+      </section>
+
+      <!-- 知识图谱 -->
+      <section class="view" data-view="graph">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>知识图谱</h2>
+            <button type="button" class="btn btn-ghost" id="graph-back">返回</button>
+          </div>
+          <p class="graph-tip">
+            大节点为分类，中节点为题目，小节点为知识点；拖拽可整理布局，<strong>点击题目节点</strong>查看解析与拓展。
+          </p>
+          <div class="filter-row" id="graph-filters"></div>
+          <div id="graph-canvas"></div>
+        </div>
+      </section>
+
+      <!-- 拓展详情 -->
+      <section class="view" data-view="expand">
+        <div class="panel expand-detail">
+          <div class="panel-head">
+            <h2>知识拓展</h2>
+            <button type="button" class="btn btn-ghost" id="expand-back">返回</button>
+          </div>
+          <div class="eyebrow" id="expand-cat"></div>
+          <h3 id="expand-q"></h3>
+          <p style="font-weight: 600; margin: 0 0 0.5rem" id="expand-answer"></p>
+          <p class="body" id="expand-explain"></p>
+          <hr style="border: 0; border-top: 1px solid var(--paper-2); margin: 1.25rem 0" />
+          <div class="eyebrow">延伸阅读</div>
+          <h3 id="expand-title"></h3>
+          <p class="body" id="expand-body"></p>
+          <div class="related-tags" id="expand-related"></div>
+        </div>
+      </section>
+
+      <p class="footer-note">题库本地运行 · 数据仅存于浏览器 localStorage</p>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+    <script src="js/questions.js"></script>
+    <script src="js/daily.js"></script>
+    <script>
+      // 尝试从 CDN 拉取云端最新每日题库（由每日自动化更新），失败时沿用本地副本
+      (function () {
+        var s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/gh/qylybest/yizhandaodi-quiz@main/js/daily.js";
+        s.onload = function () {
+          window.dispatchEvent(new Event("dailybank:updated"));
+        };
+        document.head.appendChild(s);
+      })();
+    </script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
