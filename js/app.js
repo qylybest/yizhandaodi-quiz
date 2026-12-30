@@ -418,6 +418,7 @@
     showView("result");
     const total =
       state.mode === "challenge" ? state.streak : state.queue.length;
+    const dailyIsToday = state.mode === "daily" && state.dailyDate === todayLocal();
     const title =
       state.mode === "challenge"
         ? state.streak === 0
@@ -426,10 +427,14 @@
         : state.mode === "review"
           ? "错题复习完成"
           : state.mode === "daily"
-            ? "今日新题打卡完成"
+            ? dailyIsToday
+              ? "今日新题打卡完成"
+              : `${state.dailyDate || "最近一批"} 这批新题已做完`
             : "本轮练习结束";
 
     $("#result-title").textContent = title;
+    $("#result-again").textContent =
+      state.mode === "daily" && !dailyIsToday ? "再做这批" : "再来一轮";
     $("#result-big").textContent =
       state.mode === "challenge" ? String(state.streak) : `${state.correctCount}/${total || state.queue.length}`;
     $("#result-sub").textContent =
@@ -608,12 +613,13 @@
     state.graphCat = state.graphCat || "全部";
 
     $("#graph-filters").innerHTML = categories()
-      .map(
-        (c) =>
-          `<button type="button" class="cat-pill${
-            state.graphCat === c ? " active" : ""
-          }" data-gcat="${c}">${c}</button>`
-      )
+      .map((c) => {
+        const count =
+          c === "全部" ? bank().length : bank().filter((q) => q.category === c).length;
+        return `<button type="button" class="cat-pill${
+          state.graphCat === c ? " active" : ""
+        }" data-gcat="${c}">${c} · ${count}题</button>`;
+      })
       .join("");
     $("#graph-filters").onclick = (e) => {
       const btn = e.target.closest("[data-gcat]");
