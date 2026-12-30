@@ -21,6 +21,7 @@
     detailId: null,
     practiceTotal: 10,
     expandDaily: false,
+    expandReview: false,
   };
 
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -541,15 +542,19 @@
   function renderExpandHub() {
     showView("expand-hub");
     const daily = state.expandDaily ? latestDailyBatch() : null;
-    const pool = daily ? daily.list : filterByCat(bank(), state.selectedCat);
-    const list = shuffle(pool).slice(0, Math.min(12, pool.length));
+    const review = state.expandReview ? state.queue : null;
+    const pool = daily ? daily.list : review || filterByCat(bank(), state.selectedCat);
+    const list =
+      daily || review ? shuffle(pool) : shuffle(pool).slice(0, Math.min(12, pool.length));
     const intro = $("#expand-hub-intro");
     if (intro) {
       intro.textContent = daily
         ? `${daily.date} 这批新题的延伸阅读，共 ${pool.length} 题。`
-        : state.selectedCat === "全部"
-          ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
-          : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
+        : review
+          ? `这轮错题复习的延伸阅读，共 ${pool.length} 题。`
+          : state.selectedCat === "全部"
+            ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
+            : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
     }
     $("#expand-hub-list").innerHTML = list.length
       ? list
@@ -737,6 +742,7 @@
     $("#btn-review").addEventListener("click", startReview);
     $("#btn-expand-hub").addEventListener("click", () => {
       state.expandDaily = false;
+      state.expandReview = false;
       renderExpandHub();
     });
     $("#btn-daily").addEventListener("click", startDaily);
@@ -768,6 +774,7 @@
     $("#result-home").addEventListener("click", renderHome);
     $("#result-expand").addEventListener("click", () => {
       state.expandDaily = state.mode === "daily";
+      state.expandReview = state.mode === "review";
       renderExpandHub();
     });
     $("#result-wrong").addEventListener("click", renderWrongList);
