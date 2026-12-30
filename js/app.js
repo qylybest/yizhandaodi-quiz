@@ -20,8 +20,7 @@
     filterCat: "全部",
     detailId: null,
     practiceTotal: 10,
-    expandDaily: false,
-    expandReview: false,
+    expandRound: null,
   };
 
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -541,20 +540,22 @@
 
   function renderExpandHub() {
     showView("expand-hub");
-    const daily = state.expandDaily ? latestDailyBatch() : null;
-    const review = state.expandReview ? state.queue : null;
-    const pool = daily ? daily.list : review || filterByCat(bank(), state.selectedCat);
-    const list =
-      daily || review ? shuffle(pool) : shuffle(pool).slice(0, Math.min(12, pool.length));
+    const round = state.expandRound;
+    const pool = round || filterByCat(bank(), state.selectedCat);
+    const list = round ? shuffle(pool) : shuffle(pool).slice(0, Math.min(12, pool.length));
     const intro = $("#expand-hub-intro");
     if (intro) {
-      intro.textContent = daily
-        ? `${daily.date} 这批新题的延伸阅读，共 ${pool.length} 题。`
-        : review
-          ? `这轮错题复习的延伸阅读，共 ${pool.length} 题。`
-          : state.selectedCat === "全部"
-            ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
-            : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
+      intro.textContent = round
+        ? state.mode === "daily"
+          ? `${state.dailyDate} 这批新题的延伸阅读，共 ${pool.length} 题。`
+          : state.mode === "review"
+            ? `这轮错题复习的延伸阅读，共 ${pool.length} 题。`
+            : state.mode === "challenge"
+              ? `这轮冲关做过的题，共 ${pool.length} 题。`
+              : `这轮练习的延伸阅读，共 ${pool.length} 题。`
+        : state.selectedCat === "全部"
+          ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
+          : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
     }
     $("#expand-hub-list").innerHTML = list.length
       ? list
@@ -741,8 +742,7 @@
     $("#btn-practice").addEventListener("click", startPractice);
     $("#btn-review").addEventListener("click", startReview);
     $("#btn-expand-hub").addEventListener("click", () => {
-      state.expandDaily = false;
-      state.expandReview = false;
+      state.expandRound = null;
       renderExpandHub();
     });
     $("#btn-daily").addEventListener("click", startDaily);
@@ -773,8 +773,10 @@
     });
     $("#result-home").addEventListener("click", renderHome);
     $("#result-expand").addEventListener("click", () => {
-      state.expandDaily = state.mode === "daily";
-      state.expandReview = state.mode === "review";
+      state.expandRound =
+        state.mode === "challenge"
+          ? state.queue.slice(0, state.index + 1)
+          : state.queue.slice();
       renderExpandHub();
     });
     $("#result-wrong").addEventListener("click", renderWrongList);
