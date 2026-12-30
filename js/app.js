@@ -20,6 +20,7 @@
     filterCat: "全部",
     detailId: null,
     practiceTotal: 10,
+    expandDaily: false,
   };
 
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -539,12 +540,14 @@
 
   function renderExpandHub() {
     showView("expand-hub");
-    const pool = filterByCat(bank(), state.selectedCat);
+    const daily = state.expandDaily ? latestDailyBatch() : null;
+    const pool = daily ? daily.list : filterByCat(bank(), state.selectedCat);
     const list = shuffle(pool).slice(0, Math.min(12, pool.length));
     const intro = $("#expand-hub-intro");
     if (intro) {
-      intro.textContent =
-        state.selectedCat === "全部"
+      intro.textContent = daily
+        ? `${daily.date} 这批新题的延伸阅读，共 ${pool.length} 题。`
+        : state.selectedCat === "全部"
           ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
           : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
     }
@@ -732,7 +735,10 @@
     $("#btn-challenge").addEventListener("click", startChallenge);
     $("#btn-practice").addEventListener("click", startPractice);
     $("#btn-review").addEventListener("click", startReview);
-    $("#btn-expand-hub").addEventListener("click", renderExpandHub);
+    $("#btn-expand-hub").addEventListener("click", () => {
+      state.expandDaily = false;
+      renderExpandHub();
+    });
     $("#btn-daily").addEventListener("click", startDaily);
     $("#btn-graph").addEventListener("click", () => {
       state.graphCat = state.selectedCat;
@@ -760,7 +766,10 @@
       else startPractice();
     });
     $("#result-home").addEventListener("click", renderHome);
-    $("#result-expand").addEventListener("click", renderExpandHub);
+    $("#result-expand").addEventListener("click", () => {
+      state.expandDaily = state.mode === "daily";
+      renderExpandHub();
+    });
     $("#result-wrong").addEventListener("click", renderWrongList);
 
     $("#bank-back").addEventListener("click", renderHome);
