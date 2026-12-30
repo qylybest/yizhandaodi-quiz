@@ -728,7 +728,10 @@
     $("#btn-review").addEventListener("click", startReview);
     $("#btn-expand-hub").addEventListener("click", renderExpandHub);
     $("#btn-daily").addEventListener("click", startDaily);
-    $("#btn-graph").addEventListener("click", renderGraph);
+    $("#btn-graph").addEventListener("click", () => {
+      state.graphCat = state.selectedCat;
+      renderGraph();
+    });
     $("#graph-back").addEventListener("click", renderHome);
     $("#btn-bank").addEventListener("click", () => {
       state.filterCat = state.selectedCat;
