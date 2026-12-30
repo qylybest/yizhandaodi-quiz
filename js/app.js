@@ -450,7 +450,9 @@
         (c) =>
           `<button type="button" class="cat-pill${
             state.filterCat === c ? " active" : ""
-          }" data-fcat="${c}">${c}</button>`
+          }" data-fcat="${c}">${c} · ${
+            c === "全部" ? bank().length : bank().filter((q) => q.category === c).length
+          }题</button>`
       )
       .join("");
 
