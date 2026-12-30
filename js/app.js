@@ -88,6 +88,10 @@
     return ["全部", ...new Set(bank().map((q) => q.category))];
   }
 
+  function stars(n) {
+    return `${"★".repeat(n)}${"☆".repeat(3 - n)}`;
+  }
+
   function filterByCat(list, cat) {
     if (!cat || cat === "全部") return list;
     return list.filter((q) => q.category === cat);
@@ -330,9 +334,7 @@
     $("#quiz-streak").classList.toggle("streak", state.streak > 0);
     $("#progress-bar").style.width = `${progressPct()}%`;
 
-    $("#q-category").textContent = `${q.category} · 难度 ${"★".repeat(q.difficulty)}${"☆".repeat(
-      3 - q.difficulty
-    )}`;
+    $("#q-category").textContent = `${q.category} · 难度 ${stars(q.difficulty)}`;
     $("#q-text").textContent = q.question;
 
     const opts = $("#options");
@@ -473,7 +475,7 @@
           .map(
             (item) => `
         <button type="button" class="list-item" data-qid="${item.id}">
-          <div class="meta">${item.category} · 难度 ${item.difficulty}</div>
+          <div class="meta">${item.category} · 难度 ${stars(item.difficulty)}</div>
           <div class="title">${item.question}</div>
         </button>`
           )
@@ -512,7 +514,7 @@
       .map(
         (item) => `
       <button type="button" class="list-item" data-qid="${item.id}">
-        <div class="meta">${item.category}</div>
+        <div class="meta">${item.category} · 难度 ${stars(item.difficulty)}</div>
         <div class="title">${item.question}</div>
       </button>`
       )
