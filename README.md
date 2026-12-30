@@ -11,7 +11,7 @@ python3 -m http.server 8642
 # 打开 http://localhost:8642
 ```
 
-学习进度（作答统计、错题本）保存在浏览器 localStorage，无需登录。
+学习进度（作答统计、错题本）保存在浏览器 localStorage，无需登录。答题时可用键盘 `A`–`D` 或 `1`–`4` 选择，`Enter` 进入下一题。
 
 ## 题库
 

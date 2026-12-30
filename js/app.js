@@ -128,12 +128,19 @@
     $("#chip-wrong").innerHTML = `错题 <strong>${wrong}</strong>`;
   }
 
+  function todayLocal() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
   function renderHome() {
     const { date, list } = latestDailyBatch();
     const badge = $("#daily-badge");
     const desc = $("#daily-desc");
     if (date) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayLocal();
       badge.textContent = date === today ? `今日 ${list.length} 题` : `${list.length} 题`;
       desc.textContent =
         date === today
@@ -551,7 +558,7 @@
         symbolSize: 20,
         qid: q.id,
         itemStyle: { color, opacity: 0.85 },
-        label: { show: true, fontSize: 11, color: "#3d4558", overflow: "truncate", width: 96 },
+        label: { show: false, fontSize: 11, color: "#3d4558", overflow: "truncate", width: 96 },
         tooltip: { formatter: `<b>${q.expansion.title}</b><br/>${q.question}<br/><i>点击查看解析与拓展</i>` },
       });
       links.push({ source: `cat:${q.category}`, target: `q:${q.id}`, lineStyle: { color, opacity: 0.35 } });
@@ -563,7 +570,7 @@
             name: tag,
             symbolSize: 10,
             itemStyle: { color: "#c9a227", opacity: 0.8 },
-            label: { show: true, fontSize: 10, color: "#6e560e" },
+            label: { show: false, fontSize: 10, color: "#6e560e" },
           });
         }
         links.push({ source: `q:${q.id}`, target: `t:${tag}`, lineStyle: { color: "#c9a227", opacity: 0.25 } });
@@ -624,7 +631,7 @@
             data: nodes,
             links,
             force: { repulsion: 130, edgeLength: [35, 90], gravity: 0.08, friction: 0.2 },
-            emphasis: { focus: "adjacency", lineStyle: { opacity: 0.8 } },
+            emphasis: { focus: "adjacency", label: { show: true }, lineStyle: { opacity: 0.8 } },
             lineStyle: { curveness: 0.1 },
             scaleLimit: { min: 0.4, max: 4 },
           },
@@ -730,6 +737,23 @@
     });
 
     $("#btn-reset").addEventListener("click", resetProgress);
+
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "quiz" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (!state.answered) {
+        const map = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 };
+        if (key in map) {
+          e.preventDefault();
+          onAnswer(map[key]);
+        }
+        return;
+      }
+      if (key === "enter" || key === " ") {
+        e.preventDefault();
+        $("#btn-next")?.click();
+      }
+    });
   }
 
   function init() {
