@@ -1082,10 +1082,10 @@ window.QUESTION_BANK = [
     id: "l09",
     category: "文学",
     difficulty: 2,
-    question: "鲁迅的原名是？",
-    options: ["周树人", "周作人", "沈德鸿", "郭沫若"],
+    question: "鲁迅出生时的学名是？",
+    options: ["周樟寿", "周作人", "沈德鸿", "郭沫若"],
     answer: 0,
-    explanation: "鲁迅原名周樟寿，后改名周树人，鲁迅是他影响最大的笔名。",
+    explanation: "鲁迅出生时学名周樟寿。1898年到南京读书时改名周树人，1918年发表《狂人日记》时开始用笔名鲁迅。",
     expansion: {
       title: "笔名与作品",
       body: "鲁迅以小说、杂文影响现代文学。代表作有《呐喊》《彷徨》《朝花夕拾》等。",
