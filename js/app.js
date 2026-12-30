@@ -157,9 +157,28 @@
         (c) =>
           `<button type="button" class="cat-pill${
             state.selectedCat === c ? " active" : ""
-          }" data-cat="${c}">${c}${c === "全部" ? ` · ${bank().length}题` : ""}</button>`
+          }" data-cat="${c}">${c} · ${
+            c === "全部" ? bank().length : bank().filter((q) => q.category === c).length
+          }题</button>`
       )
       .join("");
+
+    const poolSize = filterByCat(bank(), state.selectedCat).length;
+    const practiceCount = Math.min(state.practiceTotal, poolSize);
+    const challengeDesc = $("#challenge-desc");
+    const practiceDesc = $("#practice-desc");
+    if (challengeDesc) {
+      challengeDesc.textContent =
+        state.selectedCat === "全部"
+          ? "答对继续，答错即止。看看你能一站走到第几题。"
+          : `只从「${state.selectedCat}」出题，共 ${poolSize} 题。答对继续，答错即止。`;
+    }
+    if (practiceDesc) {
+      practiceDesc.textContent =
+        state.selectedCat === "全部"
+          ? `随机抽 ${practiceCount} 题完整作答，看正确率与薄弱点。`
+          : `从「${state.selectedCat}」抽 ${practiceCount} 题，看正确率与薄弱点。`;
+    }
 
     catWrap.onclick = (e) => {
       const btn = e.target.closest("[data-cat]");
