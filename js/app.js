@@ -20,6 +20,7 @@
     filterCat: "全部",
     detailId: null,
     practiceTotal: 10,
+    expandRound: null,
   };
 
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -88,6 +89,10 @@
     return ["全部", ...new Set(bank().map((q) => q.category))];
   }
 
+  function stars(n) {
+    return `${"★".repeat(n)}${"☆".repeat(3 - n)}`;
+  }
+
   function filterByCat(list, cat) {
     if (!cat || cat === "全部") return list;
     return list.filter((q) => q.category === cat);
@@ -128,12 +133,19 @@
     $("#chip-wrong").innerHTML = `错题 <strong>${wrong}</strong>`;
   }
 
+  function todayLocal() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
   function renderHome() {
     const { date, list } = latestDailyBatch();
     const badge = $("#daily-badge");
     const desc = $("#daily-desc");
     if (date) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayLocal();
       badge.textContent = date === today ? `今日 ${list.length} 题` : `${list.length} 题`;
       desc.textContent =
         date === today
@@ -150,9 +162,28 @@
         (c) =>
           `<button type="button" class="cat-pill${
             state.selectedCat === c ? " active" : ""
-          }" data-cat="${c}">${c}${c === "全部" ? ` · ${bank().length}题` : ""}</button>`
+          }" data-cat="${c}">${c} · ${
+            c === "全部" ? bank().length : bank().filter((q) => q.category === c).length
+          }题</button>`
       )
       .join("");
+
+    const poolSize = filterByCat(bank(), state.selectedCat).length;
+    const practiceCount = Math.min(state.practiceTotal, poolSize);
+    const challengeDesc = $("#challenge-desc");
+    const practiceDesc = $("#practice-desc");
+    if (challengeDesc) {
+      challengeDesc.textContent =
+        state.selectedCat === "全部"
+          ? "答对继续，答错即止。看看你能一站走到第几题。"
+          : `只从「${state.selectedCat}」出题，共 ${poolSize} 题。答对继续，答错即止。`;
+    }
+    if (practiceDesc) {
+      practiceDesc.textContent =
+        state.selectedCat === "全部"
+          ? `随机抽 ${practiceCount} 题完整作答，看正确率与薄弱点。`
+          : `从「${state.selectedCat}」抽 ${practiceCount} 题，看正确率与薄弱点。`;
+    }
 
     catWrap.onclick = (e) => {
       const btn = e.target.closest("[data-cat]");
@@ -304,9 +335,7 @@
     $("#quiz-streak").classList.toggle("streak", state.streak > 0);
     $("#progress-bar").style.width = `${progressPct()}%`;
 
-    $("#q-category").textContent = `${q.category} · 难度 ${"★".repeat(q.difficulty)}${"☆".repeat(
-      3 - q.difficulty
-    )}`;
+    $("#q-category").textContent = `${q.category} · 难度 ${stars(q.difficulty)}`;
     $("#q-text").textContent = q.question;
 
     const opts = $("#options");
@@ -390,6 +419,7 @@
     showView("result");
     const total =
       state.mode === "challenge" ? state.streak : state.queue.length;
+    const dailyIsToday = state.mode === "daily" && state.dailyDate === todayLocal();
     const title =
       state.mode === "challenge"
         ? state.streak === 0
@@ -398,10 +428,14 @@
         : state.mode === "review"
           ? "错题复习完成"
           : state.mode === "daily"
-            ? "今日新题打卡完成"
+            ? dailyIsToday
+              ? "今日新题打卡完成"
+              : `${state.dailyDate || "最近一批"} 这批新题已做完`
             : "本轮练习结束";
 
     $("#result-title").textContent = title;
+    $("#result-again").textContent =
+      state.mode === "daily" && !dailyIsToday ? "再做这批" : "再来一轮";
     $("#result-big").textContent =
       state.mode === "challenge" ? String(state.streak) : `${state.correctCount}/${total || state.queue.length}`;
     $("#result-sub").textContent =
@@ -424,19 +458,27 @@
         (c) =>
           `<button type="button" class="cat-pill${
             state.filterCat === c ? " active" : ""
-          }" data-fcat="${c}">${c}</button>`
+          }" data-fcat="${c}">${c} · ${
+            c === "全部" ? bank().length : bank().filter((q) => q.category === c).length
+          }题</button>`
       )
       .join("");
 
     let list = filterByCat(bank(), state.filterCat);
     if (q) {
-      list = list.filter(
-        (item) =>
-          item.question.includes(q) ||
-          item.category.includes(q) ||
-          item.explanation.includes(q) ||
-          (item.expansion?.title || "").includes(q)
-      );
+      const needle = q.toLowerCase();
+      list = list.filter((item) => {
+        const hay = [
+          item.question,
+          item.category,
+          item.explanation,
+          item.expansion?.title || "",
+          ...(item.options || []),
+        ]
+          .join("\n")
+          .toLowerCase();
+        return hay.includes(needle);
+      });
     }
 
     $("#bank-count").textContent = `${list.length} 题`;
@@ -445,7 +487,7 @@
           .map(
             (item) => `
         <button type="button" class="list-item" data-qid="${item.id}">
-          <div class="meta">${item.category} · 难度 ${item.difficulty}</div>
+          <div class="meta">${item.category} · 难度 ${stars(item.difficulty)}</div>
           <div class="title">${item.question}</div>
         </button>`
           )
@@ -484,7 +526,7 @@
       .map(
         (item) => `
       <button type="button" class="list-item" data-qid="${item.id}">
-        <div class="meta">${item.category}</div>
+        <div class="meta">${item.category} · 难度 ${stars(item.difficulty)}</div>
         <div class="title">${item.question}</div>
       </button>`
       )
@@ -498,16 +540,34 @@
 
   function renderExpandHub() {
     showView("expand-hub");
-    const list = shuffle(bank()).slice(0, 12);
-    $("#expand-hub-list").innerHTML = list
-      .map(
-        (item) => `
+    const round = state.expandRound;
+    const pool = round || filterByCat(bank(), state.selectedCat);
+    const list = round ? shuffle(pool) : shuffle(pool).slice(0, Math.min(12, pool.length));
+    const intro = $("#expand-hub-intro");
+    if (intro) {
+      intro.textContent = round
+        ? state.mode === "daily"
+          ? `${state.dailyDate} 这批新题的延伸阅读，共 ${pool.length} 题。`
+          : state.mode === "review"
+            ? `这轮错题复习的延伸阅读，共 ${pool.length} 题。`
+            : state.mode === "challenge"
+              ? `这轮冲关做过的题，共 ${pool.length} 题。`
+              : `这轮练习的延伸阅读，共 ${pool.length} 题。`
+        : state.selectedCat === "全部"
+          ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
+          : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
+    }
+    $("#expand-hub-list").innerHTML = list.length
+      ? list
+          .map(
+            (item) => `
       <button type="button" class="list-item" data-qid="${item.id}">
         <div class="meta">${item.category} · ${item.expansion.title}</div>
         <div class="title">${item.question}</div>
       </button>`
-      )
-      .join("");
+          )
+          .join("")
+      : `<div class="empty"><p>该分类暂无题目</p></div>`;
     $("#expand-hub-list").onclick = (e) => {
       const btn = e.target.closest("[data-qid]");
       if (!btn) return;
@@ -551,7 +611,7 @@
         symbolSize: 20,
         qid: q.id,
         itemStyle: { color, opacity: 0.85 },
-        label: { show: true, fontSize: 11, color: "#3d4558", overflow: "truncate", width: 96 },
+        label: { show: false, fontSize: 11, color: "#3d4558", overflow: "truncate", width: 96 },
         tooltip: { formatter: `<b>${q.expansion.title}</b><br/>${q.question}<br/><i>点击查看解析与拓展</i>` },
       });
       links.push({ source: `cat:${q.category}`, target: `q:${q.id}`, lineStyle: { color, opacity: 0.35 } });
@@ -563,7 +623,7 @@
             name: tag,
             symbolSize: 10,
             itemStyle: { color: "#c9a227", opacity: 0.8 },
-            label: { show: true, fontSize: 10, color: "#6e560e" },
+            label: { show: false, fontSize: 10, color: "#6e560e" },
           });
         }
         links.push({ source: `q:${q.id}`, target: `t:${tag}`, lineStyle: { color: "#c9a227", opacity: 0.25 } });
@@ -578,12 +638,13 @@
     state.graphCat = state.graphCat || "全部";
 
     $("#graph-filters").innerHTML = categories()
-      .map(
-        (c) =>
-          `<button type="button" class="cat-pill${
-            state.graphCat === c ? " active" : ""
-          }" data-gcat="${c}">${c}</button>`
-      )
+      .map((c) => {
+        const count =
+          c === "全部" ? bank().length : bank().filter((q) => q.category === c).length;
+        return `<button type="button" class="cat-pill${
+          state.graphCat === c ? " active" : ""
+        }" data-gcat="${c}">${c} · ${count}题</button>`;
+      })
       .join("");
     $("#graph-filters").onclick = (e) => {
       const btn = e.target.closest("[data-gcat]");
@@ -624,7 +685,7 @@
             data: nodes,
             links,
             force: { repulsion: 130, edgeLength: [35, 90], gravity: 0.08, friction: 0.2 },
-            emphasis: { focus: "adjacency", lineStyle: { opacity: 0.8 } },
+            emphasis: { focus: "adjacency", label: { show: true }, lineStyle: { opacity: 0.8 } },
             lineStyle: { curveness: 0.1 },
             scaleLimit: { min: 0.4, max: 4 },
           },
@@ -680,9 +741,15 @@
     $("#btn-challenge").addEventListener("click", startChallenge);
     $("#btn-practice").addEventListener("click", startPractice);
     $("#btn-review").addEventListener("click", startReview);
-    $("#btn-expand-hub").addEventListener("click", renderExpandHub);
+    $("#btn-expand-hub").addEventListener("click", () => {
+      state.expandRound = null;
+      renderExpandHub();
+    });
     $("#btn-daily").addEventListener("click", startDaily);
-    $("#btn-graph").addEventListener("click", renderGraph);
+    $("#btn-graph").addEventListener("click", () => {
+      state.graphCat = state.selectedCat;
+      renderGraph();
+    });
     $("#graph-back").addEventListener("click", renderHome);
     $("#btn-bank").addEventListener("click", () => {
       state.filterCat = state.selectedCat;
@@ -705,7 +772,13 @@
       else startPractice();
     });
     $("#result-home").addEventListener("click", renderHome);
-    $("#result-expand").addEventListener("click", renderExpandHub);
+    $("#result-expand").addEventListener("click", () => {
+      state.expandRound =
+        state.mode === "challenge"
+          ? state.queue.slice(0, state.index + 1)
+          : state.queue.slice();
+      renderExpandHub();
+    });
     $("#result-wrong").addEventListener("click", renderWrongList);
 
     $("#bank-back").addEventListener("click", renderHome);
@@ -730,6 +803,23 @@
     });
 
     $("#btn-reset").addEventListener("click", resetProgress);
+
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "quiz" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (!state.answered) {
+        const map = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 };
+        if (key in map) {
+          e.preventDefault();
+          onAnswer(map[key]);
+        }
+        return;
+      }
+      if (key === "enter" || key === " ") {
+        e.preventDefault();
+        $("#btn-next")?.click();
+      }
+    });
   }
 
   function init() {

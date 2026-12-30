@@ -40,12 +40,12 @@
           <button type="button" class="mode-card" id="btn-challenge">
             <div class="icon">冲</div>
             <h3>冲关模式</h3>
-            <p>答对继续，答错即止。看看你能一站走到第几题。</p>
+            <p id="challenge-desc">答对继续，答错即止。看看你能一站走到第几题。</p>
           </button>
           <button type="button" class="mode-card gold" id="btn-practice">
             <div class="icon">练</div>
             <h3>练习模式</h3>
-            <p>随机抽 10 题完整作答，看正确率与薄弱点。</p>
+            <p id="practice-desc">随机抽 10 题完整作答，看正确率与薄弱点。</p>
           </button>
           <button type="button" class="mode-card" id="btn-review">
             <div class="icon">复</div>
@@ -70,7 +70,7 @@
         </div>
 
         <div class="category-panel">
-          <h2>选择题库分类（冲关 / 练习生效）</h2>
+          <h2>选择题库分类（冲关 / 练习 / 知识拓展 / 知识图谱生效）</h2>
           <div class="cat-list" id="cat-list"></div>
           <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem">
             <button type="button" class="btn btn-ghost" id="btn-bank">浏览全部题库</button>
@@ -91,6 +91,8 @@
             <span id="quiz-mode-label">冲关模式</span>
             <span id="quiz-progress-label">第 1 题</span>
             <span id="quiz-streak"></span>
+            <span class="quiz-keys-desktop">键盘 A–D / 1–4 作答，Enter 下一题</span>
+            <span class="quiz-keys-touch">点选项作答，答完再点下一题</span>
           </div>
           <div class="progress-track">
             <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
@@ -124,7 +126,7 @@
             <h2>题库 <span style="font-size: 0.9rem; color: var(--muted); font-family: var(--font-body)" id="bank-count"></span></h2>
             <button type="button" class="btn btn-ghost" id="bank-back">返回</button>
           </div>
-          <input class="search-box" id="bank-search" type="search" placeholder="搜索题目、分类或解析…" />
+          <input class="search-box" id="bank-search" type="search" placeholder="搜索题目、选项、分类或解析…" />
           <div class="filter-row" id="bank-filters"></div>
           <div class="list" id="bank-list"></div>
         </div>
@@ -155,7 +157,7 @@
               <button type="button" class="btn btn-ghost" id="expand-hub-back">返回</button>
             </div>
           </div>
-          <p style="margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem">
+          <p id="expand-hub-intro" style="margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem">
             每道题都配有延伸阅读。也可从题库或答题反馈进入。
           </p>
           <div class="list" id="expand-hub-list"></div>
@@ -170,7 +172,7 @@
             <button type="button" class="btn btn-ghost" id="graph-back">返回</button>
           </div>
           <p class="graph-tip">
-            大节点为分类，中节点为题目，小节点为知识点；拖拽可整理布局，<strong>点击题目节点</strong>查看解析与拓展。
+            大节点为分类，中节点为题目，小节点为知识点。先看分类，点一下节点会显示名称；拖动可整理布局，<strong>点题目节点</strong>查看解析与拓展。题目多时，可先点上方分类缩小范围。
           </p>
           <div class="filter-row" id="graph-filters"></div>
           <div id="graph-canvas"></div>
@@ -196,7 +198,7 @@
         </div>
       </section>
 
-      <p class="footer-note">题库本地运行 · 数据仅存于浏览器 localStorage</p>
+      <p class="footer-note">题库本地运行 · 进度只存在这台设备上</p>
     </div>
 
     <div class="toast" id="toast" role="status"></div>
