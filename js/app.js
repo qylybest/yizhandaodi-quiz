@@ -465,13 +465,19 @@
 
     let list = filterByCat(bank(), state.filterCat);
     if (q) {
-      list = list.filter(
-        (item) =>
-          item.question.includes(q) ||
-          item.category.includes(q) ||
-          item.explanation.includes(q) ||
-          (item.expansion?.title || "").includes(q)
-      );
+      const needle = q.toLowerCase();
+      list = list.filter((item) => {
+        const hay = [
+          item.question,
+          item.category,
+          item.explanation,
+          item.expansion?.title || "",
+          ...(item.options || []),
+        ]
+          .join("\n")
+          .toLowerCase();
+        return hay.includes(needle);
+      });
     }
 
     $("#bank-count").textContent = `${list.length} 题`;

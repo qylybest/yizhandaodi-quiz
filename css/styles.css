@@ -433,6 +433,20 @@ body::before {
   animation: pulse-score 0.5s ease;
 }
 
+.quiz-keys-touch {
+  display: none;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .quiz-keys-desktop {
+    display: none;
+  }
+
+  .quiz-keys-touch {
+    display: inline;
+  }
+}
+
 .progress-track {
   height: 6px;
   background: var(--paper-2);
