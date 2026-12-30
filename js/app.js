@@ -533,16 +533,26 @@
 
   function renderExpandHub() {
     showView("expand-hub");
-    const list = shuffle(bank()).slice(0, 12);
-    $("#expand-hub-list").innerHTML = list
-      .map(
-        (item) => `
+    const pool = filterByCat(bank(), state.selectedCat);
+    const list = shuffle(pool).slice(0, Math.min(12, pool.length));
+    const intro = $("#expand-hub-intro");
+    if (intro) {
+      intro.textContent =
+        state.selectedCat === "全部"
+          ? "每道题都配有延伸阅读。也可从题库或答题反馈进入。"
+          : `当前只看「${state.selectedCat}」，共 ${pool.length} 题。也可从题库或答题反馈进入。`;
+    }
+    $("#expand-hub-list").innerHTML = list.length
+      ? list
+          .map(
+            (item) => `
       <button type="button" class="list-item" data-qid="${item.id}">
         <div class="meta">${item.category} · ${item.expansion.title}</div>
         <div class="title">${item.question}</div>
       </button>`
-      )
-      .join("");
+          )
+          .join("")
+      : `<div class="empty"><p>该分类暂无题目</p></div>`;
     $("#expand-hub-list").onclick = (e) => {
       const btn = e.target.closest("[data-qid]");
       if (!btn) return;
